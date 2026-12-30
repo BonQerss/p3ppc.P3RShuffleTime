@@ -61,9 +61,14 @@ public unsafe partial class Mod : ModBase
             }
         }
 
-        if (_configuration.EnableSwordSkillCards)
+        bool weaponPreview = !_configuration.EnableSwordSkillCards && _configuration.EnableSelectableCards && _configuration.PreviewText != PreviewTextMode.Off;
+        if (_configuration.EnableSwordSkillCards || weaponPreview)
         {
             SetupSwordSkillCards();
+        }
+        if (weaponPreview)
+        {
+            SetupSwordWeapons();
         }
 
         SetupDuplicatePersona();
@@ -243,6 +248,7 @@ public unsafe partial class Mod : ModBase
         }
 
         Array.Clear(_slotSword);
+        Array.Clear(_slotWeapon);
         Array.Fill(_slotCoin, -1);
         _slotsAssigned = false;
         _lastHoverSlot = -1;

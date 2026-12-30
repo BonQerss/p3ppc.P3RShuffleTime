@@ -42,6 +42,7 @@ public unsafe partial class Mod
     private int _shuffleMessageSlot = -1;
     private bool _shuffleMessagesUnavailable;
     private int _swordMessageIndex = -1;
+    private int _weaponMessageIndex = -1;
     private int _coinMessageIndex = -1;
     private int _previewItemId = -1;
     private int _previewCoinAmount = -1;
@@ -150,10 +151,16 @@ public unsafe partial class Mod
 
             _hoverSlot = slot;
             _hoverKind = HoverKind.None;
+            int weapon = type == 1 && suit == 0 ? _slotWeapon[slot] : 0;
             if (sword != null && sword.TryGetItemId(out int itemId) && IsSkillCard(itemId))
             {
                 _hoverKind = HoverKind.Sword;
                 _hoverValue = itemId;
+            }
+            else if (weapon > 0)
+            {
+                _hoverKind = HoverKind.Sword;
+                _hoverValue = weapon;
             }
             else if (coin >= 0)
             {
@@ -192,7 +199,7 @@ public unsafe partial class Mod
             }
 
             // The game's own description box takes the PC item index
-            _renderItemDescription((ushort)ToPcItemIndex(_hoverValue), PreviewX, message ? PreviewY + DescriptionOffsetY : PreviewY, 0f, unchecked((int)0xFFFFFFFF), 1, 0);
+            _renderItemDescription((ushort)PreviewItemIndex(_hoverValue), PreviewX, message ? PreviewY + DescriptionOffsetY : PreviewY, 0f, unchecked((int)0xFFFFFFFF), 1, 0);
         }
         catch (Exception e)
         {
@@ -243,7 +250,11 @@ public unsafe partial class Mod
                 continue;
             }
 
-            if (suit == 0 && _configuration.EnableSwordSkillCards)
+            if (suit == 0 && !_configuration.EnableSwordSkillCards)
+            {
+                _slotWeapon[slot] = RollWeapon(rank);
+            }
+            else if (suit == 0 && _configuration.EnableSwordSkillCards)
             {
                 SkillCardRewardEntry? pick = _skillCardRewards.Pick(rank, usedCards);
                 if (pick != null)
@@ -526,7 +537,7 @@ public unsafe partial class Mod
         if (_hoverKind == HoverKind.Sword)
         {
             // [itemVar 3 65535 0] reads var 0 as a native item index, the one GetItemName takes
-            int itemId = ToPcItemIndex(_hoverValue);
+            int itemId = PreviewItemIndex(_hoverValue);
             if (itemId != _previewItemId)
             {
                 setVar(slot, 0, (uint)itemId);
@@ -567,12 +578,13 @@ public unsafe partial class Mod
         int index;
         if (_hoverKind == HoverKind.Sword)
         {
-            if (_shuffleMessageSlot < 0 || _previewItemId != ToPcItemIndex(_hoverValue))
+            if (_shuffleMessageSlot < 0 || _previewItemId != PreviewItemIndex(_hoverValue))
             {
                 return false;
             }
 
-            index = _swordMessageIndex;
+            // Weapons get their own line (name and icon), the description box below covers the rest
+            index = IsSkillCard(_hoverValue) || _weaponMessageIndex < 0 ? _swordMessageIndex : _weaponMessageIndex;
         }
         else
         {
@@ -626,6 +638,7 @@ public unsafe partial class Mod
         _shuffleMessageSlot = slot;
         _swordMessageIndex = index;
         _coinMessageIndex = FindMessage(bmd, size, "P3RST_COIN");
+        _weaponMessageIndex = FindMessage(bmd, size, "P3RST_WEAPON");
         _previewItemId = -1;
         _previewCoinAmount = -1;
         if (_coinMessageIndex < 0)

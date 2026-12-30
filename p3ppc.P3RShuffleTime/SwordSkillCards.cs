@@ -71,10 +71,8 @@ public unsafe partial class Mod
                 "sub rsp, 0x20",
                 _hooks.Utilities.GetAbsoluteCallMnemonics(SelectSwordItem, out _selectSwordWrapper),
                 "add rsp, 0x20",
-                $"cmp eax, 0x{SkillCardItemBase:X}",
-                "jb keepSwordReward",
-                $"cmp eax, 0x{SkillCardItemLast:X}",
-                "ja keepSwordReward",
+                "test eax, eax",
+                "jz keepSwordReward",
                 "movzx r13d, ax",
                 "label keepSwordReward",
                 "movdqu xmm0, [rsp]", "movdqu xmm1, [rsp + 0x10]", "movdqu xmm2, [rsp + 0x20]",
@@ -87,12 +85,22 @@ public unsafe partial class Mod
         });
     }
 
-    // Returns the Skill Card to give, or 0 to keep the vanilla weapon
+    // Returns the Skill Card or previewed weapon to give, or 0 to keep the vanilla weapon
     private int SelectSwordItem(int rank, int vanillaItem)
     {
         try
         {
             _swordRewardItem = -1;
+            if (!_configuration.EnableSwordSkillCards)
+            {
+                int weapon = GetPickedWeapon(Math.Clamp(rank, 1, 10));
+                if (weapon > 0)
+                {
+                    Utils.LogDebug($"Sword rank {rank}: previewed weapon 0x{weapon:X}.");
+                }
+                return weapon;
+            }
+
             if (_getNumItemHook == null || _setItemNumHook == null || _getItemNameHook == null)
             {
                 return 0;

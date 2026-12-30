@@ -2,8 +2,8 @@
   "ModId": "p3ppc.P3RShuffleTime",
   "ModName": "P3R Shuffle Time",
   "ModAuthor": "Noradex",
-  "ModVersion": "1.0.0",
-  "ModDescription": "Adds Shuffle Time from Reload with free card picks and bonus Arcana EXP.",
+  "ModVersion": "1.0.1",
+  "ModDescription": "Adds Shuffle Time from Reload, with free card picks and bonus Arcana EXP.",
   "ModDll": "p3ppc.P3RShuffleTime.dll",
   "ModIcon": "",
   "ModR2RManagedDll32": "",
@@ -52,5 +52,5 @@
   "SupportedAppId": [
     "p3p.exe"
   ],
-  "ProjectUrl": ""
+  "ProjectUrl": "https://gamebanana.com/mods/739893"
 }
